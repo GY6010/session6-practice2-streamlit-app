@@ -1,0 +1,62 @@
+[
+  {
+    "question": "Why can `nn.Linear(1, 1)` represent a linear regression model? Which parameters does it learn?",
+    "difficulty": "Easy",
+    "hints": ["Write the equation for one input and one output.", "PyTorch includes a bias by default."],
+    "suggested_answers": ["It computes `y_hat = w*x + b`, exactly the single-feature linear regression model. It learns one weight and one bias. Choosing this layer specifies the prediction function; the loss and optimizer define how it is trained."]
+  },
+  {
+    "question": "For `nn.Linear(1, 1)`, why does the lesson reshape targets using `.view(-1, 1)`?",
+    "difficulty": "Medium",
+    "hints": ["The model returns an `(n, 1)` tensor.", "What could broadcasting do if targets instead have shape `(n,)`?"],
+    "suggested_answers": ["The reshape makes targets a column with shape `(n, 1)`, matching predictions. Subtracting `(n, 1)` and `(n,)` can broadcast into an unintended `(n, n)` matrix, producing an incorrect loss. Matching shapes prevents this silent mistake."]
+  },
+  {
+    "question": "Put these steps into a valid PyTorch training iteration: update parameters, compute loss, clear gradients, compute predictions, backpropagate.",
+    "difficulty": "Easy",
+    "hints": ["Loss depends on predictions, and gradients depend on loss.", "Clear gradients before `backward()` for the current iteration."],
+    "suggested_answers": ["One valid order is: compute predictions → compute loss → `optimizer.zero_grad()` → `loss.backward()` → `optimizer.step()`. Clearing gradients at the start of the iteration is also valid. The essential requirement is to clear old gradients before the next backward pass unless accumulation is intentional."]
+  },
+  {
+    "question": "What usually happens if you forget `optimizer.zero_grad()` between training iterations?",
+    "difficulty": "Medium",
+    "hints": ["PyTorch adds new gradients to a parameter's existing `.grad`.", "Is accumulating gradients always accidental?"],
+    "suggested_answers": ["Gradients accumulate across backward calls, so updates include old iterations rather than only the current batch. This can produce unintended updates. Deliberate accumulation across micro-batches is useful, but requires intentional scaling and clearing at the appropriate time."]
+  },
+  {
+    "question": "What is the difference between `loss.backward()` and `optimizer.step()`?",
+    "difficulty": "Easy",
+    "hints": ["One computes derivatives; the other changes parameters.", "Compare them with the manual NumPy implementation."],
+    "suggested_answers": ["`backward()` uses automatic differentiation to populate gradients. `step()` applies the optimizer's update rule to parameters using those gradients. In the manual code, these correspond to deriving `dw`, `db`, then subtracting learning-rate-scaled gradients."]
+  },
+  {
+    "question": "How would you change a single linear layer into the binary logistic regression model shown in the lesson?",
+    "difficulty": "Easy",
+    "hints": ["The weighted sum is a logit.", "The lesson converts that logit into a probability."],
+    "suggested_answers": ["Use a linear layer followed by sigmoid, for example `nn.Sequential(nn.Linear(2, 1), nn.Sigmoid())` for two features, and train the probabilities with binary cross-entropy. An alternative is a linear layer with `BCEWithLogitsLoss`, applying sigmoid only when probabilities are needed."]
+  },
+  {
+    "question": "Why should you avoid adding sigmoid before `BCEWithLogitsLoss`, even though sigmoid is used before `BCELoss` in the lesson?",
+    "difficulty": "Medium",
+    "hints": ["The word logits describes raw, unbounded scores.", "One loss combines sigmoid and cross-entropy internally."],
+    "suggested_answers": ["`BCEWithLogitsLoss` expects raw logits and computes the sigmoid-related loss in a numerically stable combined operation. Applying sigmoid first supplies probabilities as if they were logits and changes the intended objective. `BCELoss`, in contrast, expects probabilities."]
+  },
+  {
+    "question": "Why use `torch.no_grad()` when making predictions for a plot after training?",
+    "difficulty": "Easy",
+    "hints": ["The plotting step does not need parameter gradients.", "What extra work does PyTorch normally record?"],
+    "suggested_answers": ["It disables recording of operations for gradient computation, reducing overhead and memory for inference. It does not itself switch dropout or batch normalization to evaluation behavior; models with such layers also need `model.eval()`."]
+  },
+  {
+    "question": "The model evaluates a dense grid of 2D points to plot its decision boundary. What does the 0.5 probability contour mean?",
+    "difficulty": "Medium",
+    "hints": ["The grid is a visualization tool, rather than extra training data.", "Recall which linear scores produce sigmoid probability 0.5."],
+    "suggested_answers": ["The contour marks points where the predicted probability of class 1 is 0.5, separating predicted labels under that threshold. For this logistic model it corresponds to `w1*x1 + w2*x2 + b = 0`. Neighboring contours show different confidence levels."]
+  },
+  {
+    "question": "If both scikit-learn and PyTorch can fit logistic regression, what do you gain by writing the explicit PyTorch training loop?",
+    "difficulty": "Medium",
+    "hints": ["Consider which training decisions are exposed.", "How does the same loop extend to a multilayer network?"],
+    "suggested_answers": ["The loop makes forward prediction, loss, gradients, and updates explicit, helping diagnose training and customize objectives or models. The same structure extends to larger neural networks. High-level estimators remain convenient when their built-in training procedure meets the task."]
+  }
+]

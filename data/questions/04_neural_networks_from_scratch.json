@@ -1,0 +1,62 @@
+[
+  {
+    "question": "The MNIST network starts with `Dense(784, 64)`. Why are there 784 inputs, and what does 64 represent?",
+    "difficulty": "Easy",
+    "hints": ["An MNIST image has 28 × 28 pixels.", "The first dense layer learns multiple features from each flattened image."],
+    "suggested_answers": ["Flattening a 28 × 28 image gives 784 input values. The 64 outputs are learned hidden features, one per hidden unit. For a batch of n images, the layer maps `(n, 784)` to `(n, 64)`."]
+  },
+  {
+    "question": "How many trainable parameters are in a dense layer with 3 input features and 2 output units, including biases?",
+    "difficulty": "Easy",
+    "hints": ["Each output unit has a weight for every input.", "There is one bias per output unit."],
+    "suggested_answers": ["There are `3 × 2 = 6` weights and 2 biases, for 8 parameters. In general, a dense layer has `input_units * output_units + output_units` trainable parameters."]
+  },
+  {
+    "question": "Why insert ReLU between dense layers? What happens if we stack dense layers without any nonlinear activation?",
+    "difficulty": "Medium",
+    "hints": ["A dense layer is an affine transformation.", "Composing affine transformations still gives an affine transformation."],
+    "suggested_answers": ["ReLU provides nonlinearity, allowing the network to model more complex relationships. Without nonlinear activations, a stack of dense layers is equivalent in function to a single affine transformation, even though it has more parameters."]
+  },
+  {
+    "question": "For ReLU inputs `[-2, 0, 3]`, what are the forward outputs and the backward mask used by the lesson code?",
+    "difficulty": "Easy",
+    "hints": ["The forward rule is `max(0, x)`.", "The supplied backward code uses `input > 0`."],
+    "suggested_answers": ["Outputs are `[0, 0, 3]`; the backward mask is `[0, 0, 1]`. Incoming gradients pass through only for the positive input. The code chooses derivative zero at the nondifferentiable point x = 0."]
+  },
+  {
+    "question": "Why does a dense layer save its forward input for use during the backward pass?",
+    "difficulty": "Medium",
+    "hints": ["The weight gradient depends on the values that entered the layer.", "Look at `input.T @ grad_output`."],
+    "suggested_answers": ["The saved input is needed to compute the gradient for each weight: `grad_weights = input.T @ grad_output`. Backpropagation uses both the upstream gradient and the forward values; the layer cannot reconstruct that information from its output gradient alone."]
+  },
+  {
+    "question": "Why must the supplied `Dense.backward()` compute the input gradient before updating the layer's weights?",
+    "difficulty": "Medium",
+    "hints": ["The backward calculation should correspond to the same model as the forward calculation.", "The input gradient uses `grad_output @ weights.T`."],
+    "suggested_answers": ["The input gradient must use the forward pass's weights. Updating them first would mix parameter versions and give the preceding layer an inconsistent gradient. The lesson code computes all relevant gradients before changing its parameters."]
+  },
+  {
+    "question": "Why does the softmax implementation subtract each row's maximum logit before exponentiating?",
+    "difficulty": "Medium",
+    "hints": ["Exponentials of large positive numbers can overflow.", "A shared shift cancels between softmax's numerator and denominator."],
+    "suggested_answers": ["Subtracting the maximum keeps exponentials at most 1 and reduces overflow risk. The common shift cancels algebraically, so the probabilities are unchanged apart from floating-point effects. Each sample's probabilities should still sum to approximately 1."]
+  },
+  {
+    "question": "The loss gradient is already divided by batch size. Should each dense layer divide its weight gradient by batch size again?",
+    "difficulty": "Medium",
+    "hints": ["Track where the mean-loss normalization first enters backpropagation.", "What would repeated division do to gradient magnitude?"],
+    "suggested_answers": ["No. In this implementation, `(softmax_probs - one_hot_labels) / n` already introduces the mean-loss factor. Dense layers propagate it through the chain rule. Dividing again would shrink gradients unnecessarily and effectively change the step size with batch size."]
+  },
+  {
+    "question": "Why normalize MNIST pixel values by 255, and why keep validation data out of gradient updates?",
+    "difficulty": "Easy",
+    "hints": ["Raw pixel values range from 0 to 255.", "The validation set estimates behavior on data the model did not train on."],
+    "suggested_answers": ["Dividing by 255 scales inputs to `[0, 1]`, which helps numerical scale and optimization. Validation data monitor generalization and guide choices such as architecture or training duration; they should not be used to compute training gradients."]
+  },
+  {
+    "question": "What is the difference between full-batch gradient descent in the lesson code and mini-batch training?",
+    "difficulty": "Medium",
+    "hints": ["Count the observations used for each parameter update.", "Consider memory, number of updates, and gradient noise."],
+    "suggested_answers": ["Full-batch training uses all training observations for each update. Mini-batches use subsets and make multiple updates per epoch. Mini-batches reduce per-step memory and introduce sampling noise; full batches provide the full training gradient but can be costly on large datasets."]
+  }
+]

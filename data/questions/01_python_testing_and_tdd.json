@@ -1,0 +1,62 @@
+[
+  {
+    "question": "A function returns the duplicates in a list, in any order. How would you test its result without rejecting a correct answer because of ordering?",
+    "difficulty": "Easy",
+    "hints": ["Separate the content of the result from its order.", "Consider comparing sets, and add a case with no duplicates."],
+    "suggested_answers": ["Compare `set(find_duplicates([1, 2, 2, 3, 3]))` with `{2, 3}`. Also check an empty list and a list with no duplicates. If the function promises each duplicate appears only once, check the result length too: set comparison alone would miss repeated output entries."]
+  },
+  {
+    "question": "Why should the dictionary-merging function copy its first input before adding values from the second dictionary?",
+    "difficulty": "Easy",
+    "hints": ["Think about what the caller expects to happen to the original dictionaries.", "How could a test detect an unexpected side effect?"],
+    "suggested_answers": ["Copying avoids changing the caller's dictionary. Save both original dictionaries, call `merge_dicts`, then assert that the merged result is correct and both inputs are unchanged. A shallow copy is sufficient for the numeric values in this exercise."]
+  },
+  {
+    "question": "The ToDo class returns a copy of its task list. What bug could happen if it returned the internal list directly?",
+    "difficulty": "Easy",
+    "hints": ["Try calling `clear()` on the list returned by `list_tasks()`.", "Should editing a result bypass the object's methods?"],
+    "suggested_answers": ["A caller could clear or append to the internal tasks without using the class methods. Test by changing the returned list and checking that `todo.list_tasks()` still contains the original tasks."]
+  },
+  {
+    "question": "In Red–Green–Refactor, what should you do at each stage when implementing a new `predict()` method?",
+    "difficulty": "Easy",
+    "hints": ["Start with observable behavior, such as a prediction's shape.", "At which point should you improve the implementation's structure?"],
+    "suggested_answers": ["Red: write a test for the required behavior and see it fail for the expected reason. Green: implement enough to make it pass. Refactor: improve structure while keeping the tests passing. Add further behavior through new failing tests."]
+  },
+  {
+    "question": "A regression model passes a test checking only prediction shape. What important behavior remains untested? Propose one additional test.",
+    "difficulty": "Medium",
+    "hints": ["An array of zeros could have the correct shape.", "Use synthetic data whose relationship you already know."],
+    "suggested_answers": ["Correct shape does not establish learning quality. Fit data generated from `y = 3*x + 2`, then check predictions or fitted parameters within a justified tolerance. Use a fixed seed when adding noise and avoid an unrealistically exact floating-point comparison."]
+  },
+  {
+    "question": "Why is `assert learned_weight == 3.0` usually a poor test for a model trained on noisy synthetic data?",
+    "difficulty": "Medium",
+    "hints": ["Noise means the fitted optimum may differ from the generating parameter.", "Finite training and floating-point arithmetic add further differences."],
+    "suggested_answers": ["Use an approximate comparison with a tolerance appropriate to the dataset and training procedure. For example, `abs(learned_weight - 3.0) < 0.3` checks useful recovery without requiring an exact value. A fixed seed improves reproducibility but does not justify exact equality."]
+  },
+  {
+    "question": "A logistic regression test uses two overlapping random clusters and expects more than 95% training accuracy. Why might that expectation be unreliable?",
+    "difficulty": "Medium",
+    "hints": ["Even a correctly trained model may not perfectly separate overlapping classes.", "Distinguish an implementation error from an unsuitable test dataset."],
+    "suggested_answers": ["Overlapping clusters can have irreducible classification errors. Choose a reproducible, clearly separable dataset for a basic learning test, or use a justified lower threshold. Test output labels and shape separately, and use held-out data when testing generalization."]
+  },
+  {
+    "question": "For a function that flattens a list by one level, what should `[[1, [2]], 3]` become, and why is this a useful test?",
+    "difficulty": "Medium",
+    "hints": ["One-level flattening does not recursively flatten every nested list.", "Only the outer nested lists are expanded."],
+    "suggested_answers": ["The result should be `[1, [2], 3]`. This checks the specified depth and catches an implementation that recursively flattens too far. An empty list and a mixture of scalars and lists are useful additional cases."]
+  },
+  {
+    "question": "Your tests pass locally but fail in GitHub Actions with `ModuleNotFoundError`. What would you check first?",
+    "difficulty": "Medium",
+    "hints": ["The CI runner starts with a fresh environment.", "Check dependencies, working directory, and imports before changing the algorithm."],
+    "suggested_answers": ["Check that the workflow installs the project's requirements, checks out the source, uses a compatible Python version, and runs tests from the expected directory. Prefer a consistent package/import layout and `python -m pytest` from the project root."]
+  },
+  {
+    "question": "What does running tests on every push and pull request add to a workflow where you already run PyTest locally?",
+    "difficulty": "Easy",
+    "hints": ["Consider forgotten local checks and differences between machines.", "Think about what reviewers can see before merging."],
+    "suggested_answers": ["CI checks changes automatically in a clean, shared environment, catches regressions, and gives reviewers visible test results. Passing CI is evidence for the tested behavior; it does not prove that every requirement or edge case is covered."]
+  }
+]

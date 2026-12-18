@@ -1,0 +1,62 @@
+[
+  {
+    "question": "What does logistic regression produce before applying a classification threshold, and how is that different from linear regression's output?",
+    "difficulty": "Easy",
+    "hints": ["Both models start with a weighted sum plus a bias.", "Consider the role of the sigmoid function."],
+    "suggested_answers": ["Binary logistic regression applies sigmoid to a linear score to produce a number between 0 and 1, interpreted as the estimated probability of class 1. Linear regression directly predicts a continuous target without that probability constraint."]
+  },
+  {
+    "question": "What probability does the sigmoid function return when its input is zero, and what does this imply for a threshold of 0.5?",
+    "difficulty": "Easy",
+    "hints": ["Substitute zero into `1 / (1 + exp(-z))`.", "The boundary occurs where the linear score is zero."],
+    "suggested_answers": ["Sigmoid(0) is 0.5, placing the sample on the decision boundary. The exact label depends on the comparison: the supplied NumPy code uses `> 0.5`, so an exact tie is class 0."]
+  },
+  {
+    "question": "A model predicts probability 0.8 for a sample whose true label is 1. Would binary cross-entropy prefer 0.8 or 0.6, and why?",
+    "difficulty": "Easy",
+    "hints": ["For label 1, the loss contribution is `-log(p)`.", "Higher probability on the true class gives a smaller loss."],
+    "suggested_answers": ["It prefers 0.8 because `-log(0.8)` is smaller than `-log(0.6)`. A confident prediction for the wrong class receives a large loss. This concerns the loss for this sample, rather than proving overall calibration or generalization."]
+  },
+  {
+    "question": "Why should logistic regression training use predicted probabilities rather than thresholded class labels when computing the loss and gradient?",
+    "difficulty": "Medium",
+    "hints": ["Thresholding removes information about confidence.", "Consider how a small change to a weight affects a hard label."],
+    "suggested_answers": ["Probabilities preserve a smooth dependence on parameters. Hard thresholding is constant over most small parameter changes and discards confidence, making ordinary gradient-based learning unsuitable. Thresholding belongs in label prediction or evaluation."]
+  },
+  {
+    "question": "How does the weight-gradient formula for sigmoid plus binary cross-entropy compare with the formula for linear regression with MSE?",
+    "difficulty": "Medium",
+    "hints": ["Both use `X.T @ (prediction - y)`.", "Check the factor of 2 and the meaning of prediction."],
+    "suggested_answers": ["For mean binary cross-entropy with sigmoid, `dw = X.T @ (p - y) / n`. For the supplied MSE formulation, `dw = 2 * X.T @ (prediction - y) / n`. The logistic prediction is a probability; the linear prediction is an unconstrained continuous value."]
+  },
+  {
+    "question": "If a binary classifier changes its threshold from 0.5 to 0.8, what happens to the number of positive predictions?",
+    "difficulty": "Medium",
+    "hints": ["A sample now needs a higher estimated probability to be labeled positive.", "Think about the usual trade-off between false positives and missed positives."],
+    "suggested_answers": ["The number of positive predictions cannot increase for the same probabilities. Recall cannot increase; false positives typically decrease. Precision may improve but is not guaranteed to do so for every dataset. Select a threshold using validation data and the cost of different errors."]
+  },
+  {
+    "question": "Why is the 0.5 decision boundary of binary logistic regression a straight line when there are two untransformed input features?",
+    "difficulty": "Medium",
+    "hints": ["The 0.5 probability contour corresponds to a zero linear score.", "Write the score using the two weights and bias."],
+    "suggested_answers": ["The boundary satisfies `w1*x1 + w2*x2 + b = 0`, a line for nonzero weights. Sigmoid changes scores into probabilities without bending this boundary. Nonlinear feature transformations can produce nonlinear boundaries in the original input space."]
+  },
+  {
+    "question": "A classifier reports 95% accuracy on a dataset with 95% class-0 samples. Why is accuracy alone insufficient?",
+    "difficulty": "Medium",
+    "hints": ["What accuracy would always predicting class 0 achieve?", "Which errors matter for the minority class?"],
+    "suggested_answers": ["An always-class-0 baseline also achieves 95% accuracy while missing every class-1 sample. Inspect the confusion matrix and class-specific precision and recall, and choose evaluation measures that reflect the task's error costs."]
+  },
+  {
+    "question": "What numerical issue can appear when computing `log(p)` or `log(1-p)` with probabilities extremely close to 0 or 1?",
+    "difficulty": "Medium",
+    "hints": ["Floating-point values can round to exactly zero or one.", "What is `log(0)`?"],
+    "suggested_answers": ["The logarithm can become negative infinity and cause non-finite losses. Clipping probabilities is a simple safeguard. A stable loss that operates directly on logits, such as PyTorch's `BCEWithLogitsLoss`, is generally preferable."]
+  },
+  {
+    "question": "Why is the predicted probability for a sample different from the model's classification accuracy?",
+    "difficulty": "Easy",
+    "hints": ["One describes an individual prediction; the other aggregates evaluated predictions.", "A probability of 0.9 is not a guarantee of being correct."],
+    "suggested_answers": ["A probability is the model's estimated chance of class 1 for one sample. Accuracy is the fraction of evaluated hard labels that match ground truth across a dataset. High confidence can still be wrong, and probabilities may need calibration."]
+  }
+]

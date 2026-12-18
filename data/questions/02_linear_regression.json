@@ -1,0 +1,62 @@
+[
+  {
+    "question": "In a salary model `predicted_salary = w * experience + b`, what do the weight and bias mean?",
+    "difficulty": "Easy",
+    "hints": ["What changes when experience increases by one unit?", "What is the model's prediction at zero experience?"],
+    "suggested_answers": ["The weight is the predicted salary change for one extra unit of experience. The bias is the prediction at zero experience. These are model associations; the fitted weight alone does not establish a causal effect."]
+  },
+  {
+    "question": "For one observation, the true target is 5 and the prediction is 2. What is the squared error, and why does MSE square residuals?",
+    "difficulty": "Easy",
+    "hints": ["Compute `(prediction - target) ** 2`.", "What would happen if positive and negative residuals were averaged directly?"],
+    "suggested_answers": ["The squared error is 9. Squaring prevents opposite-sign residuals from canceling and gives larger errors greater influence. Averaging over observations produces MSE; that extra influence also makes it sensitive to outliers."]
+  },
+  {
+    "question": "If `X` has shape `(100, 3)` and `weights` has shape `(3,)`, what shape should `X @ weights + bias` have?",
+    "difficulty": "Easy",
+    "hints": ["Each row is one observation.", "There is one scalar prediction for each observation."],
+    "suggested_answers": ["The prediction shape is `(100,)`. Matrix multiplication combines the three features in each row into one value, and a scalar bias is broadcast across those 100 predictions."]
+  },
+  {
+    "question": "A parameter has gradient +4 and learning rate 0.1. By how much should gradient descent change that parameter?",
+    "difficulty": "Easy",
+    "hints": ["Use `parameter = parameter - learning_rate * gradient`.", "The update moves opposite the gradient."],
+    "suggested_answers": ["The change is -0.4. If the current parameter is 2, its new value is 1.6. The gradient points toward local increase of the loss, so descent subtracts it."]
+  },
+  {
+    "question": "Why does the weight-gradient expression multiply residuals by `X.T` rather than `X`?",
+    "difficulty": "Medium",
+    "hints": ["Residuals have one value per sample; the result needs one value per feature.", "Check `(n_features, n_samples) @ (n_samples,)`."],
+    "suggested_answers": ["For MSE, `dw = (2/n) * X.T @ (predictions - y)`. Transposing makes each feature's values weight the residuals across all samples, giving a gradient of shape `(n_features,)`, matching the weights."]
+  },
+  {
+    "question": "What might a training-loss curve look like when the learning rate is much too large? What would you try first?",
+    "difficulty": "Medium",
+    "hints": ["A large step can overshoot the minimum.", "Consider reducing step size and checking feature scales."],
+    "suggested_answers": ["Loss may oscillate, increase, or become non-finite. Reduce the learning rate, inspect gradients and inputs, and consider feature scaling. Monitor the loss again rather than assuming that more iterations will solve divergence."]
+  },
+  {
+    "question": "Why split the salary dataset into training and test sets before evaluating the regression line?",
+    "difficulty": "Easy",
+    "hints": ["The training data directly influence the fitted parameters.", "What do you want to know about a new person's salary prediction?"],
+    "suggested_answers": ["A held-out test set estimates performance on unseen observations. Training performance can be optimistic. Fit the model and any learned preprocessing on training data, and keep the test set out of model tuning."]
+  },
+  {
+    "question": "For linear regression with MSE, why can initializing all weights to zero work, even though this is a poor choice for hidden layers in a neural network?",
+    "difficulty": "Medium",
+    "hints": ["Linear regression has a convex loss in its parameters.", "Hidden neurons can remain identical if their initialization is identical."],
+    "suggested_answers": ["With a suitable learning rate, linear regression can optimize its convex objective from zero; it does not need to break symmetry among interchangeable hidden neurons. Identical hidden units in a multilayer network can receive identical updates and fail to learn different features."]
+  },
+  {
+    "question": "A model has low training MSE but high test MSE. What does this suggest, and what would you investigate?",
+    "difficulty": "Medium",
+    "hints": ["Training fit and generalization are different goals.", "Could the split or data distribution explain the difference?"],
+    "suggested_answers": ["Possible explanations include overfitting, a small or unrepresentative split, distribution shift, or a preprocessing mismatch. Compare distributions and evaluation code, then consider simpler features, more representative data, or regularization where appropriate."]
+  },
+  {
+    "question": "Why can scaling one feature measured in millions and another measured between 0 and 1 help gradient descent?",
+    "difficulty": "Medium",
+    "hints": ["Feature magnitudes affect gradient magnitudes.", "A single learning rate must work across both parameter directions."],
+    "suggested_answers": ["Large scale differences can make optimization poorly conditioned, so stable steps in one direction become slow in another. Scaling can improve convergence. Learn scaling statistics only from the training set and apply the same transformation to validation and test data."]
+  }
+]
